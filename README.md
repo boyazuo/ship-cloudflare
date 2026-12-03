@@ -2,7 +2,7 @@
 
 一套可直接克隆、本地运行并部署到 Cloudflare 的开源模板。同一个 monorepo 里有两个互相独立的部署单元：纯静态内容站，以及带公开页、应用壳、只读 API 和一个 D1 的 SaaS 骨架。
 
-SaaS 模板已经接上邮箱密码认证。支付、国际化和文件存储只定了插件契约，还没有实现。平台限额、安全和发布规则以 [技术选型与开发规范](docs/0.%20Cloudflare%20技术选型与开发规范.md) 为准；目录、构建和数据路径的实现说明见 [技术方案](docs/1.%20Ship%20Cloudflare%20技术方案.md)。
+SaaS 模板已经接上邮箱密码认证。公开页和应用壳已支持英文和简体中文。支付和文件存储只定了插件契约，还没有实现。平台限额、安全和发布规则以 [技术选型与开发规范](docs/0.%20Cloudflare%20技术选型与开发规范.md) 为准；目录、构建和数据路径的实现说明见 [技术方案](docs/1.%20Ship%20Cloudflare%20技术方案.md)。
 
 ## 目录
 
@@ -90,7 +90,7 @@ ship-cloudflare/
 │   ├── worker-kit/          # @ship/worker-kit，Hono 工厂、错误体、安全响应头
 │   ├── plugin-sdk/          # @ship/plugin-sdk，插件类型，无运行时副作用
 │   └── tsconfig/            # 共享 TypeScript 配置
-├── plugins/                 # auth 插件，以及以后启用插件的说明
+├── plugins/                 # auth 与 i18n 插件，以及以后启用插件的说明
 └── docs/                    # 选型规范与实现方案
 ```
 
@@ -139,7 +139,7 @@ pnpm --filter @ship/web preview    # http://127.0.0.1:4173
 pnpm --filter @ship/saas preview   # http://127.0.0.1:8787
 ```
 
-内容站预览应看到：`/`、`/guide`、`/notes`、`/tools/counter`、`/changelog`、`/privacy`、`/terms` 为 200，刷新工具页仍是该页，未知路径为 404。SaaS 预览应看到：`/`、`/features`、`/pricing`、`/changelog`、`/privacy`、`/terms` 为 200，未知公开路径为 404，刷新 `/app/settings` 仍是应用壳，`GET /api/health` 与 `GET /api/meta` 带 `Cache-Control: private, no-store`，`POST /api/meta` 返回 401，错误体为 `{ "error": "auth_required" }`。注册后 `/app` 显示当前用户。
+内容站预览应看到：`/`、`/guide`、`/notes`、`/tools/counter`、`/changelog`、`/privacy`、`/terms` 为 200，对应的 `/en/…` 与 `/zh/…` 也是 200，刷新工具页仍是该页，未知路径和未知语言前缀为 404。SaaS 预览应看到：`/`、`/features`、`/pricing`、`/changelog`、`/privacy`、`/terms` 以及 `/en/…`、`/zh/…` 为 200，未知公开路径为 404，刷新 `/app/settings` 仍是应用壳，`GET /api/health` 与 `GET /api/meta` 带 `Cache-Control: private, no-store`，`POST /api/meta` 返回 401，错误体为 `{ "error": "auth_required" }`。注册后 `/app` 显示当前用户。应用壳的语言在设置里切换，并记在这个浏览器里。
 
 ## 脚本
 
@@ -212,7 +212,7 @@ Astro 在构建时生成每个公开 URL。简单工具是独立页面上的浏�
 3. 在 `apps/saas/wrangler.jsonc` 的本地配置和每个环境里声明它需要的绑定，然后运行 `pnpm cf:types`。
 4. 如果它有界面，在应用壳里静态导入 `clientRoutes`。
 
-`auth` 已经按这四步接上。它只存用户和会话，不建租户。用户 id 来自已验证的会话，不来自调用方自选字段。设计说明在 [plugins/auth/DESIGN.md](plugins/auth/DESIGN.md)。以后的插件包里的 SQL 只是草案，直到应用把它复制进 `apps/saas/migrations`。
+`auth` 已经按这四步接上。它只存用户和会话，不建租户。用户 id 来自已验证的会话，不来自调用方自选字段。设计说明在 [plugins/auth/DESIGN.md](plugins/auth/DESIGN.md)。`i18n` 没有表，也没有绑定，只提供文案目录。设计说明在 [plugins/i18n/DESIGN.md](plugins/i18n/DESIGN.md)。以后的插件包里的 SQL 只是草案，直到应用把它复制进 `apps/saas/migrations`。
 
 模块、插件和页面的顺序见 [后续开发计划](docs/2.%20Ship%20Cloudflare%20后续开发计划.md)。每个插件开工前另写设计说明。类型和检查函数在 `@ship/plugin-sdk`，启用步骤见 [plugins/README.md](plugins/README.md)。
 
@@ -237,7 +237,7 @@ pnpm cf:types && git diff --exit-code -- apps/saas/worker-configuration.d.ts
 
 本期交付 monorepo、内容站模板和 SaaS 骨架。下面这些能力留到对应插件，不在默认依赖里：
 
-- 权限、支付、完整邮件插件、短信、国际化和文件上传
+- 权限、支付、完整邮件插件、短信和文件上传
 - R2、KV、Queues、Workflows、Durable Objects
 - Next.js、Nuxt、TanStack Start，以及服务端渲染
 

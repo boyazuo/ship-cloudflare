@@ -1,0 +1,57 @@
+---
+import { messagesFor, type Locale } from '@ship/i18n'
+import Base from '../layouts/Base.astro'
+import { site } from '../site'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).web.counter
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/tools/counter"
+  title={`${copy.title} · ${site.name}`}
+  description={copy.description}
+>
+  <main id="content" class="tool">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <output class="count" id="count" aria-live="polite">0</output>
+    <div class="actions">
+      <button class="button button-primary" type="button" id="increment">{copy.increment}</button>
+      <button class="button button-ghost" type="button" id="reset">{copy.reset}</button>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const output = document.querySelector('#count')
+  const increment = document.querySelector('#increment')
+  const reset = document.querySelector('#reset')
+  if (
+    !(output instanceof HTMLElement) ||
+    !(increment instanceof HTMLButtonElement) ||
+    !(reset instanceof HTMLButtonElement)
+  ) {
+    throw new Error('Counter markup is missing.')
+  }
+
+  let value = 0
+  const render = () => {
+    output.textContent = String(value)
+  }
+  increment.addEventListener('click', () => {
+    value += 1
+    render()
+  })
+  reset.addEventListener('click', () => {
+    value = 0
+    render()
+  })
+</script>

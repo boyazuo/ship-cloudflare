@@ -21,8 +21,9 @@ pnpm --filter @ship/web preview
 在 <http://127.0.0.1:4173> 确认：
 
 - `/`、`/guide`、`/notes`、`/tools/counter`、`/changelog`、`/privacy`、`/terms` 返回 200，源码里有正文。
-- 刷新 `/tools/counter` 仍是这一页。Increment 改变页面上的数字，Reset 回到 0。
-- 未知路径返回 404 页面，状态码是 404。
+- `/en/…` 与 `/zh/…` 是这两种语言的可分享地址。页头可以在 EN 和中文之间切换。`/zh/guide` 的正文是中文，并带指向 `/en/guide` 的 hreflang。
+- 刷新 `/tools/counter` 仍是这一页。Increment 改变页面上的数字，Reset 回到 0。中文页的按钮是「加一」和「重置」。
+- 未知路径和 `/fr/guide` 返回 404 页面，状态码是 404。
 
 站名和 canonical 写在 `src/site.ts`。换成真实域名时只改这里的 `url`。
 

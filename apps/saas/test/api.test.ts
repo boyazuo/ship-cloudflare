@@ -17,7 +17,7 @@ describe('saas API', () => {
     await expect(response.json()).resolves.toEqual({
       name: 'Ship SaaS',
       schemaVersion: '2',
-      plugins: ['auth'],
+      plugins: ['auth', 'i18n'],
     });
   });
 

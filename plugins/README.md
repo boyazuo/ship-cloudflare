@@ -4,6 +4,8 @@ Plugins are not loaded by scanning this directory. A Worker bundle must see ever
 
 `auth` is enabled. It owns `user`, `session`, and `audit_event`. It does not create tenants. The user id comes from the verified session, not from a field the caller chooses. The design note is [auth/DESIGN.md](auth/DESIGN.md).
 
+`i18n` is enabled. It has no tables and no bindings. Public pages are built at `/en/…` and `/zh/…`. The application shell stores the chosen language in the browser. The design note is [i18n/DESIGN.md](i18n/DESIGN.md).
+
 To enable another plugin:
 
 1. Add the package and import it in `apps/saas/worker/plugins.ts`.

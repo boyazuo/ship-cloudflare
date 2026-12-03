@@ -24,9 +24,9 @@ pnpm --filter @ship/saas preview
 
 在 8787 上确认：
 
-- `/`、`/features`、`/pricing`、`/changelog`、`/privacy`、`/terms` 是 200，源码里有正文。
-- 未知公开路径是 404。
-- 刷新 `/app/settings` 仍是应用壳。
+- `/`、`/features`、`/pricing`、`/changelog`、`/privacy`、`/terms` 是 200，源码里有正文。`/en/pricing` 与 `/zh/pricing` 也是 200，定价页中文方案名是「入门」和「专业」。
+- 未知公开路径和 `/fr` 是 404。
+- 刷新 `/app/settings` 仍是应用壳。设置页和登录页可以在 EN 与中文之间切换，选择记在 `localStorage` 键 `ship.locale`。没有选择时跟随浏览器语言。
 - `GET /api/health` 与 `GET /api/meta` 带 `Cache-Control: private, no-store`。
 - `POST /api/meta` 返回 401，错误体是 `{ "error": "auth_required" }`。
 - 在 `/app/sign-up` 注册后，`/app` 显示该用户。登出后刷新 `/app` 不再显示。

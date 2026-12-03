@@ -10,6 +10,7 @@
     "cf:check": "wrangler deploy --dry-run --env=\"\""
   },
   "dependencies": {
+    "@ship/i18n": "workspace:*",
     "@ship/ui": "workspace:*",
     "astro": "7.4.12"
   },

@@ -1,21 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { htmlLang, type Messages } from '@ship/i18n';
+import { useI18n } from '@ship/i18n/react';
 import { Button, Input, Label } from '@ship/ui';
 
 type User = { id: string; email: string; name: string };
 type Session = { id: string; createdAt: number; expiresAt: number; current: boolean };
-
-const errors: Record<string, string> = {
-  invalid_body: 'Check the fields and try again.',
-  invalid_credentials: 'Email or password is wrong.',
-  email_taken: 'That email is already registered.',
-  turnstile_failed: 'The verification check failed.',
-  rate_limited: 'Too many sign-in attempts. Wait a minute.',
-  email_unconfigured: 'Password reset email is not configured.',
-  email_failed: 'The reset email could not be sent.',
-  reset_invalid: 'This reset link is invalid or expired.',
-  auth_required: 'Sign in first.',
-  origin_rejected: 'The request origin was rejected.',
-};
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
@@ -59,103 +48,111 @@ type Field = {
 const passwordBounds = { minLength: 8, maxLength: 128 };
 
 export function SignInPage() {
+  const { messages } = useI18n();
+  const copy = messages.auth.signIn;
   return (
     <AuthCard
-      title="Sign in"
-      lede="Use the email and password for this account."
-      alternate={{ href: '/app/sign-up', prompt: 'New here?', label: 'Create an account' }}
+      title={copy.title}
+      lede={copy.lede}
+      alternate={{ href: '/app/sign-up', prompt: copy.prompt, label: copy.alternate }}
     >
       <AuthForm
         path="/api/auth/sign-in"
         fields={[
-          { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+          { name: 'email', label: copy.email, type: 'email', autoComplete: 'email' },
           {
             name: 'password',
-            label: 'Password',
+            label: copy.password,
             type: 'password',
             autoComplete: 'current-password',
             ...passwordBounds,
-            extra: { href: '/app/reset', label: 'Forgot password?' },
+            extra: { href: '/app/reset', label: copy.forgot },
           },
         ]}
-        submitLabel="Sign in"
-        pendingLabel="Signing in…"
+        submitLabel={copy.submit}
+        pendingLabel={copy.pending}
       />
     </AuthCard>
   );
 }
 
 export function SignUpPage({ siteKey }: { siteKey: string }) {
+  const { messages } = useI18n();
+  const copy = messages.auth.signUp;
   return (
     <AuthCard
-      title="Create an account"
-      lede="Your name and email are stored for this account."
-      alternate={{ href: '/app/sign-in', prompt: 'Already registered?', label: 'Sign in' }}
+      title={copy.title}
+      lede={copy.lede}
+      alternate={{ href: '/app/sign-in', prompt: copy.prompt, label: copy.alternate }}
     >
       <AuthForm
         path="/api/auth/sign-up"
         siteKey={siteKey}
         fields={[
-          { name: 'name', label: 'Name', type: 'text', autoComplete: 'name', maxLength: 80 },
-          { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+          { name: 'name', label: copy.name, type: 'text', autoComplete: 'name', maxLength: 80 },
+          { name: 'email', label: copy.email, type: 'email', autoComplete: 'email' },
           {
             name: 'password',
-            label: 'Password',
+            label: copy.password,
             type: 'password',
             autoComplete: 'new-password',
             ...passwordBounds,
-            hint: 'At least 8 characters.',
+            hint: copy.hint,
           },
         ]}
-        submitLabel="Create account"
-        pendingLabel="Creating account…"
+        submitLabel={copy.submit}
+        pendingLabel={copy.pending}
       />
     </AuthCard>
   );
 }
 
 export function ResetPage() {
+  const { messages } = useI18n();
   const token = new URLSearchParams(window.location.search).get('token');
   if (token) {
+    const copy = messages.auth.confirm;
     return (
       <AuthCard
-        title="Choose a new password"
-        lede="This signs out every current session."
-        alternate={{ href: '/app/sign-in', label: 'Back to sign in' }}
+        title={copy.title}
+        lede={copy.lede}
+        alternate={{ href: '/app/sign-in', label: copy.back }}
       >
         <AuthForm
           path="/api/auth/reset/confirm"
           fields={[
             {
               name: 'password',
-              label: 'New password',
+              label: copy.password,
               type: 'password',
               autoComplete: 'new-password',
               ...passwordBounds,
-              hint: 'At least 8 characters.',
+              hint: copy.hint,
             },
           ]}
           hidden={{ token }}
-          submitLabel="Update password"
-          pendingLabel="Updating…"
-          done="Password updated. Sign in with the new password."
+          submitLabel={copy.submit}
+          pendingLabel={copy.pending}
+          done={copy.done}
           stay
         />
       </AuthCard>
     );
   }
+  const copy = messages.auth.reset;
   return (
     <AuthCard
-      title="Reset password"
-      lede="If the email has an account, a reset link is sent."
-      alternate={{ href: '/app/sign-in', label: 'Back to sign in' }}
+      title={copy.title}
+      lede={copy.lede}
+      alternate={{ href: '/app/sign-in', label: copy.back }}
     >
       <AuthForm
         path="/api/auth/reset"
-        fields={[{ name: 'email', label: 'Email', type: 'email', autoComplete: 'email' }]}
-        submitLabel="Send reset link"
-        pendingLabel="Sending…"
-        done="If an account exists, the reset message has been sent."
+        fields={[{ name: 'email', label: copy.email, type: 'email', autoComplete: 'email' }]}
+        submitLabel={copy.submit}
+        pendingLabel={copy.pending}
+        done={copy.done}
+        includeLocale
         stay
       />
     </AuthCard>
@@ -163,6 +160,8 @@ export function ResetPage() {
 }
 
 export function AccountSettings() {
+  const { locale, messages } = useI18n();
+  const copy = messages.auth.settings;
   const { user, status } = useSession();
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [name, setName] = useState('');
@@ -192,11 +191,12 @@ export function AccountSettings() {
     return () => controller.abort();
   }, [status]);
 
-  if (status === 'loading') return <p className="page-lede">Reading account…</p>;
+  if (status === 'loading') return <p className="page-lede">{copy.reading}</p>;
   if (!user) {
     return (
       <p className="page-lede">
-        <a href="/app/sign-in">Sign in</a> to see account settings.
+        <a href="/app/sign-in">{copy.signIn}</a>
+        {copy.signInRest}
       </p>
     );
   }
@@ -208,8 +208,8 @@ export function AccountSettings() {
     setPending(false);
     setMessage(
       result.ok
-        ? { tone: 'note', text: 'Name saved.' }
-        : { tone: 'error', text: messageFor(result.error) },
+        ? { tone: 'note', text: copy.saved }
+        : { tone: 'error', text: messageFor(messages, result.error) },
     );
   }
 
@@ -218,7 +218,7 @@ export function AccountSettings() {
     const result = await postJson('/api/auth/sessions/revoke', { sessionId });
     if (!result.ok) {
       setPending(false);
-      setMessage({ tone: 'error', text: messageFor(result.error) });
+      setMessage({ tone: 'error', text: messageFor(messages, result.error) });
       return;
     }
     window.location.assign('/app/settings');
@@ -229,7 +229,7 @@ export function AccountSettings() {
     const response = await fetch('/api/auth/export');
     setPending(false);
     if (!response.ok) {
-      setMessage({ tone: 'error', text: 'Could not export the account.' });
+      setMessage({ tone: 'error', text: copy.exportFailed });
       return;
     }
     const blob = await response.blob();
@@ -246,7 +246,7 @@ export function AccountSettings() {
     const result = await postJson('/api/auth/sign-out', {});
     if (!result.ok) {
       setPending(false);
-      setMessage({ tone: 'error', text: messageFor(result.error) });
+      setMessage({ tone: 'error', text: messageFor(messages, result.error) });
       return;
     }
     window.location.assign('/app/');
@@ -258,7 +258,7 @@ export function AccountSettings() {
     const result = await postJson('/api/auth/delete', { password });
     if (!result.ok) {
       setPending(false);
-      setMessage({ tone: 'error', text: messageFor(result.error) });
+      setMessage({ tone: 'error', text: messageFor(messages, result.error) });
       return;
     }
     window.location.assign('/app/');
@@ -275,10 +275,10 @@ export function AccountSettings() {
         </p>
       ) : null}
       <form onSubmit={(event) => void saveName(event)}>
-        <h2>Profile</h2>
+        <h2>{copy.profile}</h2>
         <p className="panel-meta">{user.email}</p>
         <div className="field">
-          <Label htmlFor="account-name">Name</Label>
+          <Label htmlFor="account-name">{copy.name}</Label>
           <Input
             id="account-name"
             className="mt-0"
@@ -290,29 +290,29 @@ export function AccountSettings() {
           />
         </div>
         <Button type="submit" disabled={pending}>
-          Save name
+          {copy.save}
         </Button>
       </form>
       <section>
-        <h2>Sessions</h2>
+        <h2>{copy.sessions}</h2>
         <ul className="session-list">
           {sessions === null ? (
             <li>
-              <span className="panel-meta">Reading sessions…</span>
+              <span className="panel-meta">{copy.readingSessions}</span>
             </li>
           ) : sessions.length === 0 ? (
             <li>
-              <span className="panel-meta">No sessions.</span>
+              <span className="panel-meta">{copy.none}</span>
             </li>
           ) : (
             sessions.map((session) => (
               <li key={session.id}>
                 <span>
-                  <span>{session.current ? 'This session' : 'Another session'}</span>
-                  <span className="session-when">{formatWhen(session.createdAt)}</span>
+                  <span>{session.current ? copy.current : copy.other}</span>
+                  <span className="session-when">{formatWhen(locale, session.createdAt)}</span>
                 </span>
                 <Button variant="ghost" disabled={pending} onClick={() => void revoke(session.id)}>
-                  Revoke
+                  {copy.revoke}
                 </Button>
               </li>
             ))
@@ -321,19 +321,17 @@ export function AccountSettings() {
       </section>
       <div className="row-actions">
         <Button variant="ghost" disabled={pending} onClick={() => void download()}>
-          Export account
+          {copy.export}
         </Button>
         <Button variant="ghost" disabled={pending} onClick={() => void signOut()}>
-          Log out
+          {copy.logOut}
         </Button>
       </div>
       <form className="danger-zone" onSubmit={(event) => void remove(event)}>
-        <h2>Delete account</h2>
-        <p className="panel-meta">
-          This removes the user and signs out every session. An audit row keeps the user id only.
-        </p>
+        <h2>{copy.deleteTitle}</h2>
+        <p className="panel-meta">{copy.delete}</p>
         <div className="field">
-          <Label htmlFor="delete-password">Password</Label>
+          <Label htmlFor="delete-password">{copy.password}</Label>
           <div className="field-control">
             <Input
               id="delete-password"
@@ -351,7 +349,7 @@ export function AccountSettings() {
           </div>
         </div>
         <Button type="submit" variant="danger" disabled={pending}>
-          Delete account
+          {copy.deleteSubmit}
         </Button>
       </form>
     </div>
@@ -392,6 +390,7 @@ function AuthForm({
   siteKey,
   hidden,
   done,
+  includeLocale = false,
   stay = false,
 }: {
   path: string;
@@ -401,8 +400,10 @@ function AuthForm({
   siteKey?: string;
   hidden?: Record<string, string>;
   done?: string;
+  includeLocale?: boolean;
   stay?: boolean;
 }) {
+  const { locale, messages } = useI18n();
   const [message, setMessage] = useState<{ tone: 'error' | 'note'; text: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -417,12 +418,13 @@ function AuthForm({
       const value = form.get(field.name);
       body[field.name] = typeof value === 'string' ? value : '';
     }
+    if (includeLocale) body.locale = locale;
     if (siteKey) {
       const token = widget.widgetId.current
         ? window.turnstile?.getResponse(widget.widgetId.current)
         : '';
       if (!token) {
-        setMessage({ tone: 'error', text: 'Complete the verification check.' });
+        setMessage({ tone: 'error', text: messages.auth.form.verify });
         return;
       }
       body.turnstileToken = token;
@@ -432,11 +434,11 @@ function AuthForm({
     setPending(false);
     if (!result.ok) {
       if (widget.widgetId.current) window.turnstile?.reset(widget.widgetId.current);
-      setMessage({ tone: 'error', text: messageFor(result.error) });
+      setMessage({ tone: 'error', text: messageFor(messages, result.error) });
       return;
     }
     if (stay) {
-      setMessage({ tone: 'note', text: done ?? 'Done.' });
+      setMessage({ tone: 'note', text: done ?? messages.auth.form.done });
       return;
     }
     window.location.assign('/app/');
@@ -546,17 +548,21 @@ async function postJson(
   return { ok: false, error };
 }
 
-function messageFor(code: string): string {
-  return errors[code] ?? 'The request failed.';
+function messageFor(messages: Messages, code: string): string {
+  if (Object.prototype.hasOwnProperty.call(messages.auth.errors, code)) {
+    return messages.auth.errors[code as keyof Messages['auth']['errors']];
+  }
+  return messages.auth.errors.fallback;
 }
 
 function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+  const { messages } = useI18n();
   return (
     <button
       type="button"
       className="field-reveal"
       aria-pressed={shown}
-      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-label={shown ? messages.auth.form.hidePassword : messages.auth.form.showPassword}
       onClick={onToggle}
     >
       {shown ? <EyeOffIcon /> : <EyeIcon />}
@@ -584,8 +590,8 @@ function EyeOffIcon() {
   );
 }
 
-function formatWhen(seconds: number): string {
-  return new Intl.DateTimeFormat('en', {
+function formatWhen(locale: Parameters<typeof htmlLang>[0], seconds: number): string {
+  return new Intl.DateTimeFormat(htmlLang(locale), {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',

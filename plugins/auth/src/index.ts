@@ -1,3 +1,4 @@
+import { fill, messagesFor, type Locale } from '@ship/i18n';
 import type { ShipPlugin } from '@ship/plugin-sdk';
 import { apiError } from '@ship/worker-kit';
 import type { Context, Hono } from 'hono';
@@ -286,7 +287,13 @@ async function deleteAccount<B extends object>(c: Context<{ Bindings: B }>): Pro
 async function requestReset<B extends object>(c: Context<{ Bindings: B }>): Promise<Response> {
   const env = readEnv(c.env);
   if (env.RESEND_API_KEY === UNCONFIGURED_RESEND_KEY) return apiError(c, 'email_unconfigured', 501);
-  const body = await readBody(c, z.object({ email: z.email().trim().toLowerCase() }));
+  const body = await readBody(
+    c,
+    z.object({
+      email: z.email().trim().toLowerCase(),
+      locale: z.enum(['en', 'zh']).optional(),
+    }),
+  );
   if (body instanceof Response) return body;
   const row = await env.DB.prepare('SELECT id FROM user WHERE email = ?1')
     .bind(body.email)
@@ -300,7 +307,7 @@ async function requestReset<B extends object>(c: Context<{ Bindings: B }>): Prom
     .run();
   const url = new URL('/app/reset', c.req.url);
   url.searchParams.set('token', token);
-  const sent = await sendResetEmail(env, body.email, url.href);
+  const sent = await sendResetEmail(env, body.email, url.href, body.locale ?? 'en');
   if (!sent) {
     await env.DB.prepare(
       'UPDATE user SET reset_token_hash = NULL, reset_expires_at = NULL WHERE id = ?1',
@@ -377,7 +384,13 @@ async function verifyTurnstile(request: Request, env: AuthEnv, token: string): P
   return payload.hostname === new URL(request.url).hostname && payload.action === 'sign-up';
 }
 
-async function sendResetEmail(env: AuthEnv, to: string, url: string): Promise<boolean> {
+async function sendResetEmail(
+  env: AuthEnv,
+  to: string,
+  url: string,
+  locale: Locale,
+): Promise<boolean> {
+  const email = messagesFor(locale).email;
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -388,8 +401,8 @@ async function sendResetEmail(env: AuthEnv, to: string, url: string): Promise<bo
       body: JSON.stringify({
         from: env.AUTH_EMAIL_FROM,
         to,
-        subject: 'Reset your password',
-        text: `Reset your password:\n\n${url}\n\nThis link expires in one hour. If you did not ask for it, ignore this message.\n`,
+        subject: email.resetSubject,
+        text: fill(email.resetBody, { url }),
       }),
     });
     if (!response.ok) {

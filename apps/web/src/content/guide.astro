@@ -1,0 +1,33 @@
+---
+import { hrefFor, messagesFor, type Locale } from '@ship/i18n'
+import Base from '../layouts/Base.astro'
+import { site } from '../site'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).web.guide
+const href = (bare: string) => hrefFor(locale, prefixed, bare)
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/guide"
+  title={`${copy.title} · ${site.name}`}
+  description={copy.description}
+>
+  <main id="content" class="prose">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <h2>{copy.toolTitle}</h2>
+    <p>
+      {copy.toolBefore}<a href={href('/tools/counter')}>{copy.toolLink}</a>{copy.toolAfter}
+    </p>
+    <h2>{copy.saasTitle}</h2>
+    <p>{copy.saas}</p>
+  </main>
+</Base>

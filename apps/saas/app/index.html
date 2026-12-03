@@ -5,6 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ship SaaS</title>
     <link rel="icon" href="/favicon.svg" />
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('ship.locale');
+        } catch (error) {
+          stored = null;
+        }
+        var locale = stored === 'zh' || stored === 'en' ? stored : null;
+        if (!locale) {
+          var langs = navigator.languages || [navigator.language || ''];
+          locale = 'en';
+          for (var i = 0; i < langs.length; i++) {
+            var tag = String(langs[i]).toLowerCase();
+            if (tag.indexOf('zh') === 0) {
+              locale = 'zh';
+              break;
+            }
+            if (tag.indexOf('en') === 0) {
+              locale = 'en';
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = locale === 'zh' ? 'zh-Hans' : 'en';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

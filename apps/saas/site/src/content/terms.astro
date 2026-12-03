@@ -1,0 +1,37 @@
+---
+import { hrefFor, messagesFor, type Locale } from '@ship/i18n'
+import { appConfig } from '../../../app.config'
+import Base from '../layouts/Base.astro'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).saas.terms
+const href = (bare: string) => hrefFor(locale, prefixed, bare)
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/terms"
+  title={`${copy.title} · ${appConfig.app.name}`}
+  description={copy.description}
+>
+  <main id="content" class="prose">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <h2>{copy.pricesTitle}</h2>
+    <p>
+      {copy.pricesBefore}<a href={href('/pricing')}>{copy.pricesLink}</a>{copy.pricesAfter}
+    </p>
+    <h2>{copy.appTitle}</h2>
+    <p>
+      {copy.appBefore}<a href="/app">{copy.appLink}</a>{copy.appMiddle}<a href={href('/privacy')}
+        >{copy.appPrivacy}</a
+      >{copy.appAfter}
+    </p>
+  </main>
+</Base>

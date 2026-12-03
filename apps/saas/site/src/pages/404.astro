@@ -1,18 +1,32 @@
 ---
-import Base from '../layouts/Base.astro'
+import { localizedPath, messagesFor } from '@ship/i18n'
 import { appConfig } from '../../../app.config'
+import Base from '../layouts/Base.astro'
 
-const description = 'That page is not part of this site.'
+const copy = messagesFor('en').saas.notFound
+const zh = messagesFor('zh').saas.notFound
 const canonical = new URL('/404', appConfig.app.url).href
 ---
 
-<Base title={`Not found · ${appConfig.app.name}`} description={description} canonical={canonical}>
+<Base
+  locale="en"
+  prefixed={false}
+  path="/404"
+  title={`${copy.title} · ${appConfig.app.name}`}
+  description={copy.description}
+  canonical={canonical}
+  alternates={false}
+  annotateFallback
+  switchPath="/"
+>
   <main id="content" class="miss">
     <p class="count">404</p>
-    <h1>Not found</h1>
-    <p class="lede">This URL is not a published page. The response status is 404.</p>
+    <h1 data-zh={zh.heading}>{copy.heading}</h1>
+    <p class="lede" data-zh={zh.lede}>{copy.lede}</p>
     <div class="actions">
-      <a class="button button-primary" href="/">Back home</a>
+      <a class="button button-primary" href="/" data-zh={zh.home} data-zh-href={localizedPath('zh', '/')}>
+        {copy.home}
+      </a>
     </div>
   </main>
 </Base>
