@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@ship/auth": "workspace:*",
+    "@ship/i18n": "workspace:*",
     "@ship/plugin-sdk": "workspace:*",
     "@ship/ui": "workspace:*",
     "@ship/worker-kit": "workspace:*",

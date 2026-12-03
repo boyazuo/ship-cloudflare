@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, createFileRoute } from '@tanstack/react-router';
 import { useSession } from '@ship/auth/client';
+import { useI18n } from '@ship/i18n/react';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 
 const metaSchema = z.object({
@@ -14,6 +15,8 @@ export const Route = createFileRoute('/')({
 });
 
 function AppHome() {
+  const { messages } = useI18n();
+  const copy = messages.app.home;
   const [schemaVersion, setSchemaVersion] = useState<string | null>(null);
   const [plugins, setPlugins] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -39,16 +42,16 @@ function AppHome() {
   const pending = !failed && schemaVersion === null;
   const title =
     session.status === 'loading'
-      ? 'Home'
+      ? copy.title
       : session.user
         ? session.user.name
-        : 'Sign in to continue';
+        : copy.signedOutTitle;
   const lede =
     session.status === 'loading'
-      ? 'Reading session…'
+      ? copy.readingSession
       : session.user
         ? session.user.email
-        : 'Writes stay closed until a session exists.';
+        : copy.signedOutLede;
 
   return (
     <main id="content" className="page">
@@ -59,31 +62,31 @@ function AppHome() {
       {session.status === 'anonymous' ? (
         <div className="page-actions">
           <Link to="/sign-in" className="text-button">
-            Sign in
+            {copy.signIn}
           </Link>
           <Link to="/sign-up" className="text-button-ghost">
-            Create an account
+            {copy.create}
           </Link>
         </div>
       ) : null}
-      <section className="page-section" aria-busy={pending} aria-label="This Worker">
-        <h2>This Worker</h2>
+      <section className="page-section" aria-busy={pending} aria-label={copy.section}>
+        <h2>{copy.section}</h2>
         <dl className="fact-list">
           <div>
-            <dt>Schema version</dt>
+            <dt>{copy.schema}</dt>
             <dd className="tabular-nums" data-testid="schema-version">
-              {failed ? 'Could not read' : (schemaVersion ?? 'Reading…')}
+              {failed ? copy.couldNotRead : (schemaVersion ?? copy.reading)}
             </dd>
           </div>
           <div>
-            <dt>Plugins</dt>
+            <dt>{copy.plugins}</dt>
             <dd>
               {failed
-                ? 'Could not read'
+                ? copy.couldNotRead
                 : plugins === null
-                  ? 'Reading…'
+                  ? copy.reading
                   : plugins.length === 0
-                    ? 'None enabled'
+                    ? copy.none
                     : plugins.join(', ')}
             </dd>
           </div>

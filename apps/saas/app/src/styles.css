@@ -310,6 +310,47 @@ body {
 
 .shell-foot {
   grid-area: foot;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.locale-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.locale-switch button {
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  padding: 0.2rem 0.45rem;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.locale-switch button[aria-pressed='true'] {
+  background: var(--inset);
+  color: var(--foreground);
+}
+
+.auth-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(22.5rem, 100%);
+  margin: 0 auto 1.25rem;
+}
+
+.auth-toolbar .auth-brand-mobile {
+  width: auto;
+  margin: 0;
 }
 
 .app-nav {
@@ -740,6 +781,8 @@ body {
   }
 
   .shell-foot {
+    flex-direction: column;
+    align-items: stretch;
     padding-top: 0.75rem;
   }
 

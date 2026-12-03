@@ -1,0 +1,70 @@
+---
+import { hrefFor, messagesFor, type Locale } from '@ship/i18n'
+import { appConfig } from '../../../app.config'
+import Base from '../layouts/Base.astro'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).saas
+const href = (bare: string) => hrefFor(locale, prefixed, bare)
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/"
+  title={appConfig.app.name}
+  description={copy.home.description}
+>
+  <main id="content">
+    <section class="hero">
+      <div>
+        <h1>{copy.home.heading}</h1>
+        <p class="lede">
+          {copy.home.ledeBefore}<a href="/app">{copy.home.ledeLink}</a>{copy.home.ledeAfter}
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href={href('/pricing')}>{copy.home.pricing}</a>
+          <a class="button button-ghost" href="/app">{copy.home.app}</a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="stage-bar">
+          <span class="live"></span>
+          <span class="stage-path">/app</span>
+        </div>
+        <div class="mini">
+          <div class="mini-side">
+            <span class="mini-on">{copy.home.stageHome}</span>
+            <span>{copy.home.stageSettings}</span>
+          </div>
+          <div class="mini-main">
+            <p class="mini-title">{copy.home.stageTitle}</p>
+            <p class="mini-row"><span>{copy.home.stageSchema}</span><b>2</b></p>
+            <p class="mini-row"><span>{copy.home.stagePlugins}</span><b>auth</b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="facts" aria-label={copy.home.facts}>
+      <div>
+        <h2>{copy.home.publicTitle}</h2>
+        <p>{copy.home.public}</p>
+      </div>
+      <div>
+        <h2>{copy.home.applicationTitle}</h2>
+        <p>
+          {copy.home.applicationBefore}<a href="/app">{copy.home.applicationLink}</a>{copy.home.applicationAfter}
+        </p>
+      </div>
+      <div>
+        <h2>{copy.home.apiTitle}</h2>
+        <p>{copy.home.api}</p>
+      </div>
+    </section>
+  </main>
+</Base>

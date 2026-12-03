@@ -1,0 +1,56 @@
+---
+import { hrefFor, messagesFor, type Locale } from '@ship/i18n'
+import Base from '../layouts/Base.astro'
+import { site } from '../site'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).web
+const href = (bare: string) => hrefFor(locale, prefixed, bare)
+---
+
+<Base locale={locale} prefixed={prefixed} path="/" title={site.name} description={copy.home.description}>
+  <main id="content">
+    <section class="hero">
+      <div>
+        <h1>{copy.home.heading}</h1>
+        <p class="lede">{copy.home.lede}</p>
+        <div class="actions">
+          <a class="button button-primary" href={href('/guide')}>{copy.home.guide}</a>
+          <a class="button button-ghost" href={href('/tools/counter')}>{copy.home.counter}</a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="stage-bar">
+          <span class="live"></span>
+          <span class="stage-path">{href('/')}</span>
+          <span class="stage-code">200</span>
+        </div>
+        <div class="stage-doc">
+          <p class="stage-h">{copy.home.heading}</p>
+          <p class="stage-p">{copy.home.stage}</p>
+        </div>
+      </div>
+    </section>
+    <section class="facts" aria-label={copy.home.facts}>
+      <div>
+        <h2>{copy.home.builtTitle}</h2>
+        <p>{copy.home.built}</p>
+      </div>
+      <div>
+        <h2>{copy.home.browserTitle}</h2>
+        <p>
+          {copy.home.browserBefore}<a href={href('/tools/counter')}>{copy.home.browserLink}</a>{copy.home.browserAfter}
+        </p>
+      </div>
+      <div>
+        <h2>{copy.home.leavesTitle}</h2>
+        <p>{copy.home.leaves}</p>
+      </div>
+    </section>
+  </main>
+</Base>

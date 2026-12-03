@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, Outlet, createRootRoute, useRouterState } from '@tanstack/react-router';
 import { useSession } from '@ship/auth/client';
+import { fill, localizedPath } from '@ship/i18n';
+import { useI18n } from '@ship/i18n/react';
+import { Link, Outlet, createRootRoute, useRouterState } from '@tanstack/react-router';
+import { LocaleSwitch } from '../locale-switch';
 
 const authRoutes = new Set(['/sign-in', '/sign-up', '/reset']);
 
@@ -20,32 +23,35 @@ function RootLayout() {
 }
 
 function AuthFrame({ children }: { children: ReactNode }) {
+  const { locale, messages } = useI18n();
+  const home = localizedPath(locale, '/');
   return (
     <div className="auth-screen">
       <a className="skip" href="#content">
-        Skip to content
+        {messages.app.skip}
       </a>
       <aside className="auth-aside">
-        <a className="auth-brand" href="/">
+        <a className="auth-brand" href={home}>
           <Mark ink="var(--foreground)" />
           Ship SaaS
         </a>
         <div className="auth-aside-body">
           <p className="auth-aside-title">
-            A SaaS shell
+            {messages.app.aside.line1}
             <br />
-            on one Worker.
+            {messages.app.aside.line2}
           </p>
-          <p className="auth-aside-copy">
-            Signing in opens a session stored in D1. Public pages stay static.
-          </p>
+          <p className="auth-aside-copy">{messages.app.aside.copy}</p>
         </div>
       </aside>
       <div className="auth-main">
-        <a className="auth-brand auth-brand-mobile" href="/">
-          <Mark />
-          Ship SaaS
-        </a>
+        <div className="auth-toolbar">
+          <a className="auth-brand auth-brand-mobile" href={home}>
+            <Mark />
+            Ship SaaS
+          </a>
+          <LocaleSwitch />
+        </div>
         {children}
       </div>
     </div>
@@ -53,23 +59,25 @@ function AuthFrame({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  const { messages } = useI18n();
   return (
     <div className="app-frame">
       <a className="skip" href="#content">
-        Skip to content
+        {messages.app.skip}
       </a>
       <aside className="shell-side">
         <a className="shell-brand" href="/app/">
           <Mark />
           Ship SaaS
         </a>
-        <nav aria-label="Application" className="app-nav">
+        <nav aria-label={messages.app.nav.label} className="app-nav">
           <Link to="/" activeOptions={{ exact: true }}>
             <HomeIcon />
-            Home
+            {messages.app.nav.home}
           </Link>
         </nav>
         <div className="shell-foot">
+          <LocaleSwitch />
           <AccountLink />
         </div>
       </aside>
@@ -81,6 +89,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function AccountLink() {
+  const { locale, messages } = useI18n();
+  const copy = messages.app.account;
   const { user, status } = useSession();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -107,7 +117,7 @@ function AccountLink() {
   if (!user) {
     return (
       <Link to="/sign-in" className="sign-in-link">
-        Sign in
+        {copy.signIn}
       </Link>
     );
   }
@@ -117,7 +127,7 @@ function AccountLink() {
       <button
         type="button"
         className="account-row"
-        aria-label={`${user.name}, account`}
+        aria-label={fill(copy.menu, { name: user.name })}
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls="account-menu"
@@ -138,16 +148,16 @@ function AccountLink() {
           </p>
           <Link to="/settings" onClick={() => setOpen(false)}>
             <SettingsIcon />
-            Settings
+            {copy.settings}
           </Link>
-          <a href="/" onClick={() => setOpen(false)}>
+          <a href={localizedPath(locale, '/')} onClick={() => setOpen(false)}>
             <HomepageIcon />
-            Homepage
+            {copy.homepage}
           </a>
           <div className="account-popover-foot">
             <button type="button" onClick={() => void logOut()}>
               <LogoutIcon />
-              Log out
+              {copy.logOut}
             </button>
           </div>
         </div>
@@ -232,15 +242,16 @@ function Mark({ ink = 'var(--background)' }: { ink?: string }) {
 }
 
 function NotFound() {
+  const { messages } = useI18n();
   return (
     <main id="content" className="page">
       <header className="page-head">
-        <h1>Page not in the app shell</h1>
-        <p className="page-lede">This path is still inside /app, so the shell handles it.</p>
+        <h1>{messages.app.notFound.title}</h1>
+        <p className="page-lede">{messages.app.notFound.lede}</p>
       </header>
       <div className="page-actions">
         <Link to="/" className="text-button">
-          Back to home
+          {messages.app.notFound.back}
         </Link>
       </div>
     </main>

@@ -1,0 +1,42 @@
+---
+import { messagesFor, type Locale } from '@ship/i18n'
+import { appConfig } from '../../../app.config'
+import Base from '../layouts/Base.astro'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).saas.features
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/features"
+  title={`${copy.title} · ${appConfig.app.name}`}
+  description={copy.description}
+>
+  <main id="content">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <section class="facts" aria-label={copy.facts}>
+      <div>
+        <h2>{copy.pagesTitle}</h2>
+        <p>{copy.pages}</p>
+      </div>
+      <div>
+        <h2>{copy.shellTitle}</h2>
+        <p>
+          {copy.shellBefore}<a href="/app">{copy.shellLink}</a>{copy.shellAfter}
+        </p>
+      </div>
+      <div>
+        <h2>{copy.sessionsTitle}</h2>
+        <p>{copy.sessions}</p>
+      </div>
+    </section>
+  </main>
+</Base>

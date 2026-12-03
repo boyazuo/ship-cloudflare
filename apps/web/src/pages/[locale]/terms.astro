@@ -1,0 +1,14 @@
+---
+import { isLocale } from '@ship/i18n'
+import Terms from '../../content/terms.astro'
+import { localeStaticPaths } from '../../paths'
+
+export function getStaticPaths() {
+  return localeStaticPaths()
+}
+
+const locale = Astro.params.locale
+if (!isLocale(locale)) throw new Error('Unexpected locale')
+---
+
+<Terms locale={locale} prefixed />

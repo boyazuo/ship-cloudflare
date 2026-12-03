@@ -1,0 +1,46 @@
+---
+import { messagesFor, type Locale } from '@ship/i18n'
+import { appConfig } from '../../../app.config'
+import Base from '../layouts/Base.astro'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).saas.pricing
+const plans = { starter: copy.starter, pro: copy.pro }
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/pricing"
+  title={`${copy.title} · ${appConfig.app.name}`}
+  description={copy.description}
+>
+  <main id="content">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <ul class="plans">
+      {
+        appConfig.pricing.map((plan) => {
+          const text = plan.id === 'starter' || plan.id === 'pro' ? plans[plan.id] : plan
+          return (
+            <li class="plan">
+              <h2>{text.name}</h2>
+              <p class="price">{text.price}</p>
+              <p class="note">{text.description}</p>
+              {plan.id === 'starter' && (
+                <a class="button button-ghost" href="/app">
+                  {copy.open}
+                </a>
+              )}
+            </li>
+          )
+        })
+      }
+    </ul>
+  </main>
+</Base>

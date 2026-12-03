@@ -1,0 +1,50 @@
+---
+import { formatDate, hrefFor, messagesFor, type Locale } from '@ship/i18n'
+import Base from '../layouts/Base.astro'
+import { site } from '../site'
+
+interface Props {
+  locale: Locale
+  prefixed: boolean
+}
+
+const { locale, prefixed } = Astro.props
+const copy = messagesFor(locale).web.changelog
+const href = (bare: string) => hrefFor(locale, prefixed, bare)
+const date = formatDate(locale, '2026-11-15')
+---
+
+<Base
+  locale={locale}
+  prefixed={prefixed}
+  path="/changelog"
+  title={`${copy.title} · ${site.name}`}
+  description={copy.description}
+>
+  <main id="content">
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.lede}</p>
+    <ol class="log">
+      <li>
+        <time datetime="2026-11-15">{date}</time>
+        <div>
+          <h2>{copy.pagesTitle}</h2>
+          <p>
+            {copy.pagesBefore}<a href={href('/guide')}>{copy.pagesGuide}</a>{copy.pagesMiddle}<a
+              href={href('/notes')}>{copy.pagesNotes}</a
+            >{copy.pagesAfter}
+          </p>
+        </div>
+      </li>
+      <li>
+        <time datetime="2026-11-15">{date}</time>
+        <div>
+          <h2>{copy.counterTitle}</h2>
+          <p>
+            {copy.counterBefore}<a href={href('/tools/counter')}>{copy.counterLink}</a>{copy.counterAfter}
+          </p>
+        </div>
+      </li>
+    </ol>
+  </main>
+</Base>
