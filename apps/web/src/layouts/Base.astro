@@ -4,7 +4,7 @@ import {
   alternateLinks,
   hrefFor,
   htmlLang,
-  localeLabels,
+  localeNames,
   locales,
   localizedPath,
   messagesFor,
@@ -67,7 +67,7 @@ const homeHref = href('/')
 ---
 
 <!doctype html>
-<html lang={htmlLang(locale)}>
+<html lang={htmlLang(locale)} data-page-locale={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -108,21 +108,39 @@ const homeHref = href('/')
           }
         </nav>
         <div class="account">
-          <nav class="locales" aria-label={copy.nav.language} data-zh={annotateFallback ? zhCopy.nav.language : undefined}>
-            {
-              locales.map((code) => (
-                <a
-                  href={localizedPath(code, languagePath)}
-                  hreflang={htmlLang(code)}
-                  lang={htmlLang(code)}
-                  aria-current={code === locale ? 'true' : undefined}
-                  data-locale={code}
-                >
-                  {localeLabels[code]}
-                </a>
-              ))
-            }
-          </nav>
+          <details class="lang-menu">
+            <summary aria-label={`${copy.nav.language}: ${localeNames[locale]}`}>
+              <svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+                <ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.75"></ellipse>
+                <path d="M3.5 12h17M4.8 8.2h14.4M4.8 15.8h14.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+              <span lang={htmlLang(locale)} data-lang-current>{localeNames[locale]}</span>
+              <svg class="lang-caret" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </summary>
+            <ul class="lang-panel" aria-label={copy.nav.language} data-zh={annotateFallback ? zhCopy.nav.language : undefined}>
+              {
+                locales.map((code) => (
+                  <li>
+                    <a
+                      href={localizedPath(code, languagePath)}
+                      hreflang={htmlLang(code)}
+                      lang={htmlLang(code)}
+                      aria-current={code === locale ? 'true' : undefined}
+                      data-locale={code}
+                    >
+                      {localeNames[code]}
+                      <svg class:list={['lang-check', { 'is-off': code !== locale }]} viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
         </div>
       </header>
       <slot />
@@ -143,12 +161,50 @@ const homeHref = href('/')
     </div>
     <script>
       import { LOCALE_STORAGE_KEY, isLocale } from '@ship/i18n'
-      for (const node of document.querySelectorAll('[data-locale]')) {
-        node.addEventListener('click', () => {
-          const value = node.getAttribute('data-locale')
-          if (isLocale(value)) localStorage.setItem(LOCALE_STORAGE_KEY, value)
+
+      function remember(value: string | null) {
+        if (!isLocale(value)) return
+        try {
+          localStorage.setItem(LOCALE_STORAGE_KEY, value)
+        } catch {
+          // Storage can throw in private mode. The URL still carries the language.
+        }
+      }
+
+      const extraSearch = location.search
+      const extraHash = location.hash
+      if (extraSearch || extraHash) {
+        for (const link of document.querySelectorAll('.lang-menu a[data-locale]')) {
+          if (!(link instanceof HTMLAnchorElement)) continue
+          const url = new URL(link.getAttribute('href') || '/', location.origin)
+          if (extraSearch && !url.search) url.search = extraSearch
+          if (extraHash && !url.hash) url.hash = extraHash
+          link.setAttribute('href', `${url.pathname}${url.search}${url.hash}`)
+        }
+      }
+
+      const langMenu = document.querySelector('.lang-menu')
+      if (langMenu) {
+        document.addEventListener('click', (event) => {
+          if (event.target instanceof Node && !langMenu.contains(event.target)) {
+            langMenu.removeAttribute('open')
+          }
+        })
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') langMenu.removeAttribute('open')
         })
       }
+      for (const node of document.querySelectorAll('[data-locale]')) {
+        node.addEventListener('click', () => {
+          remember(node.getAttribute('data-locale'))
+        })
+      }
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return
+        const link = event.target.closest('a[href^="/app"]')
+        if (!link) return
+        remember(document.documentElement.getAttribute('data-page-locale'))
+      })
     </script>
     {
       annotateFallback && (
@@ -157,6 +213,7 @@ const homeHref = href('/')
           const zh = path === '/zh' || path.startsWith('/zh/')
           if (zh) {
             document.documentElement.lang = 'zh-Hans'
+            document.documentElement.dataset.pageLocale = 'zh'
             for (const node of document.querySelectorAll('[data-zh]')) {
               const text = node.getAttribute('data-zh')
               if (!text) continue
@@ -166,6 +223,24 @@ const homeHref = href('/')
             for (const node of document.querySelectorAll('[data-zh-href]')) {
               const href = node.getAttribute('data-zh-href')
               if (href) node.setAttribute('href', href)
+            }
+            const current = document.querySelector('[data-lang-current]')
+            if (current) {
+              current.textContent = '中文'
+              current.setAttribute('lang', 'zh-Hans')
+            }
+            const summary = document.querySelector('.lang-menu summary')
+            const panel = document.querySelector('.lang-panel')
+            if (summary && panel) {
+              const name = panel.getAttribute('aria-label') || '语言'
+              summary.setAttribute('aria-label', `${name}: 中文`)
+            }
+            for (const link of document.querySelectorAll('.lang-menu [data-locale]')) {
+              const on = link.getAttribute('data-locale') === 'zh'
+              if (on) link.setAttribute('aria-current', 'true')
+              else link.removeAttribute('aria-current')
+              const mark = link.querySelector('.lang-check')
+              mark?.classList.toggle('is-off', !on)
             }
           }
         </script>

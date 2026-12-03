@@ -42,6 +42,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       locale,
       messages: messagesFor(locale),
       setLocale: (next) => {
+        document.documentElement.lang = htmlLang(next);
         setLocaleState(next);
         try {
           window.localStorage.setItem(LOCALE_STORAGE_KEY, next);

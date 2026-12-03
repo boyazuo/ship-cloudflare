@@ -10,12 +10,17 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 export const LOCALE_STORAGE_KEY = 'ship.locale';
 
+/** Short labels for the app chrome. Full endonyms are `localeNames`. */
 export const localeLabels: Record<Locale, string> = {
   en: 'EN',
   zh: '中文',
 };
 
-const catalogs: Record<Locale, Messages> = { en, zh };
+/** Language names in that language, shared by the public menu and settings. */
+export const localeNames: Record<Locale, string> = {
+  en: 'English',
+  zh: '中文',
+};
 
 export const i18nPlugin: ShipPlugin = {
   id: 'i18n',
@@ -30,8 +35,40 @@ export function htmlLang(locale: Locale): 'en' | 'zh-Hans' {
   return locale === 'zh' ? 'zh-Hans' : 'en';
 }
 
+/** Blank translations fall back to English. A filled string always wins. */
+export function mergeMessages<T>(base: T, overlay: T): T {
+  return mergeValue(base, overlay) as T;
+}
+
+function mergeValue(base: unknown, overlay: unknown): unknown {
+  if (typeof base === 'string') {
+    return typeof overlay === 'string' && overlay.trim() !== '' ? overlay : base;
+  }
+  if (
+    typeof base !== 'object' ||
+    base === null ||
+    typeof overlay !== 'object' ||
+    overlay === null
+  ) {
+    return base;
+  }
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(base)) {
+    out[key] = mergeValue(
+      (base as Record<string, unknown>)[key],
+      (overlay as Record<string, unknown>)[key],
+    );
+  }
+  return out;
+}
+
+const resolved: Record<Locale, Messages> = {
+  en,
+  zh: mergeMessages(en, zh),
+};
+
 export function messagesFor(locale: Locale): Messages {
-  return catalogs[locale];
+  return resolved[locale];
 }
 
 /** First supported language in the list. Anything else falls back to English. */

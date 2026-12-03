@@ -1,4 +1,4 @@
-import { htmlLang, localeLabels, locales } from '@ship/i18n';
+import { htmlLang, localeLabels, localeNames, locales } from '@ship/i18n';
 import { useI18n } from '@ship/i18n/react';
 
 export function LocaleSwitch() {
@@ -11,6 +11,7 @@ export function LocaleSwitch() {
           type="button"
           aria-pressed={code === locale}
           lang={htmlLang(code)}
+          title={localeNames[code]}
           onClick={() => setLocale(code)}
         >
           {localeLabels[code]}

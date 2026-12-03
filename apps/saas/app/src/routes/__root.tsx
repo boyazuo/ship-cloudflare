@@ -43,6 +43,9 @@ function AuthFrame({ children }: { children: ReactNode }) {
           </p>
           <p className="auth-aside-copy">{messages.app.aside.copy}</p>
         </div>
+        <div className="auth-aside-lang">
+          <LocaleSwitch />
+        </div>
       </aside>
       <div className="auth-main">
         <div className="auth-toolbar">

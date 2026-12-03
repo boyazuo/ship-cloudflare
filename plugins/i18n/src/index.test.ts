@@ -8,6 +8,8 @@ import {
   hrefFor,
   i18nPlugin,
   localizedPath,
+  mergeMessages,
+  messagesFor,
   sitemapXml,
   stripLocale,
 } from './index';
@@ -28,6 +30,16 @@ describe('i18n catalogs', () => {
   it('registers a plugin with no bindings', () => {
     expect(i18nPlugin).toEqual({ id: 'i18n', version: '1' });
     expect('requiredBindings' in i18nPlugin).toBe(false);
+  });
+
+  it('falls back to English when a translation is blank', () => {
+    const merged = mergeMessages(
+      { title: 'Language', nested: { empty: 'Keep', filled: 'English' } },
+      { title: '  ', nested: { empty: '', filled: '语言' } },
+    );
+    expect(merged).toEqual({ title: 'Language', nested: { empty: 'Keep', filled: '语言' } });
+    expect(messagesFor('zh').web.nav.language).toBe('语言');
+    expect(messagesFor('zh').web.nav.language.trim()).not.toBe('');
   });
 
   it('follows the browser language list and falls back to English', () => {
