@@ -80,7 +80,6 @@ function Shell({ children }: { children: ReactNode }) {
           </Link>
         </nav>
         <div className="shell-foot">
-          <LocaleSwitch />
           <AccountLink />
         </div>
       </aside>
